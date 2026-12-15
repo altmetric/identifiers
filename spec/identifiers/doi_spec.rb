@@ -137,6 +137,21 @@ RSpec.describe Identifiers::DOI do
         expect(described_class.extract('10.1016/0005-2744(70)90072-0', options)).to contain_exactly('10.1016/0005-2744(70)90072-0')
       end
 
+      it 'extracts DOIs whose suffix continues after balanced parentheses' do
+        %w[
+          10.6133/apjcn.201811_27(6).0004
+          10.6133/apjcn.202212_31(4).0001
+          10.14455/isec.2022.9(2).str-31
+          10.6180/jase.202009_23(3).0001
+        ].each do |doi|
+          expect(described_class.extract(doi, options)).to contain_exactly(doi)
+        end
+      end
+
+      it 'extracts DOIs continuing after balanced parentheses from within parentheses' do
+        expect(described_class.extract('(10.6133/apjcn.201811_27(6).0004)', options)).to contain_exactly('10.6133/apjcn.201811_27(6).0004')
+      end
+
       it 'extracts all DOIs from a Crossref sample' do
         each_doi('dois.txt') { |doi|
           expect(described_class.extract(doi, options)).to contain_exactly(doi)
@@ -170,6 +185,12 @@ RSpec.describe Identifiers::DOI do
       expect(described_class.extract(str)).to contain_exactly('10.1130/2013.2502(04)')
     end
 
+    it 'discards trailing punctuation from DOIs continuing after balanced parentheses' do
+      str = 'This is an example of a DOI: 10.6133/apjcn.201811_27(6).0004.'
+
+      expect(described_class.extract(str)).to contain_exactly('10.6133/apjcn.201811_27(6).0004')
+    end
+
     it 'does not overflow when given lots of trailing punctuation' do
       str = '10.1130/2013.2502' + ('.' * 10000)
 
@@ -194,6 +215,12 @@ RSpec.describe Identifiers::DOI do
       str = 'This is an example of a DOI: This is an example of a DOI: 10.1130/2013.2502(04).",'
 
       expect(described_class.extract(str, strict: true)).to contain_exactly('10.1130/2013.2502(04).')
+    end
+
+    it 'keeps trailing periods on DOIs continuing after balanced parentheses' do
+      str = 'This is an example of a DOI: 10.6133/apjcn.201811_27(6).0004.'
+
+      expect(described_class.extract(str, strict: true)).to contain_exactly('10.6133/apjcn.201811_27(6).0004.')
     end
 
     it 'limits the trailing periods to 3' do
