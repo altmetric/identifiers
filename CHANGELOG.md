@@ -2,11 +2,15 @@
 All notable changes to this project will be documented in this file. This
 project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [0.15.1] - 2026-12-15
 ### Fixed
 - Extract DOIs whose suffix is a single alphanumeric character, such as
   `10.5290/2`. The suffix pattern required at least two characters, which no
   part of the DOI syntax does.
+- Extract DOIs that continue after balanced parentheses, such as
+  `10.6133/apjcn.201811_27(6).0004`, in full rather than cutting them at the
+  closing parenthesis. A DOI ending in parentheses that is directly followed
+  by other text (e.g. a query string) now includes that text, like other DOIs.
 
 ## [0.15.0] - 2026-06-12
 ### Added
